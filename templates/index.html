@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Assignment Form</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body { background-color: #f8f9fa; }
+    .form-card {
+      max-width: 680px;
+      margin: 2.5rem auto;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,.08);
+    }
+    .form-card .card-header {
+      background-color: #6c2d91;
+      color: #fff;
+      border-radius: 0.75rem 0.75rem 0 0;
+      padding: 1.4rem 1.75rem;
+    }
+    .required-star { color: #dc3545; }
+    .multi-select { min-height: 200px; }
+  </style>
+</head>
+<body>
+  <div class="card form-card">
+    <div class="card-header">
+      <h4 class="mb-0 fw-semibold">Project Assignment Form</h4>
+      <p class="mb-0 mt-1 opacity-75 small">Complete your profile to get assigned to internal projects.</p>
+    </div>
+    <div class="card-body p-4">
+
+      <div class="mb-4 p-3 bg-light rounded border">
+        <label class="form-label fw-medium mb-1">Already registered?</label>
+        <div class="input-group">
+          <input
+            type="email"
+            class="form-control"
+            id="lookupEmail"
+            placeholder="Enter your email to load your profile"
+          />
+          <button class="btn btn-outline-secondary" type="button" id="lookupBtn">Load Profile</button>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="/" novalidate id="profileForm">
+
+        {# Full Name #}
+        <div class="mb-3">
+          <label for="name" class="form-label fw-medium">
+            Full Name <span class="required-star">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="name"
+            name="name"
+            placeholder="e.g. Jane Smith"
+            value="{{ form_data.get('name', '') }}"
+            required
+          />
+          <div class="invalid-feedback">Full name is required.</div>
+        </div>
+
+        {# Email Address #}
+        <div class="mb-3">
+          <label for="email" class="form-label fw-medium">
+            Email Address <span class="required-star">*</span>
+          </label>
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            name="email"
+            placeholder="e.g. jane.smith@telia.com"
+            value="{{ form_data.get('email', '') }}"
+            required
+          />
+          <div class="invalid-feedback">A valid email address is required.</div>
+          {% if form_data.get('email') %}
+            <div class="form-text text-muted">
+              Returning user? Submitting with this email will update your existing profile.
+            </div>
+          {% endif %}
+        </div>
+
+        {# Experience Level #}
+        <div class="mb-3">
+          <label for="experience_level" class="form-label fw-medium">
+            Experience Level <span class="required-star">*</span>
+          </label>
+          <select class="form-select" id="experience_level" name="experience_level" required>
+            <option value="">Select your level</option>
+            {% for value, label in experience_levels.items() %}
+              <option
+                value="{{ value }}"
+                {% if form_data.get('experience_level') == value %}selected{% endif %}
+              >{{ label }}</option>
+            {% endfor %}
+          </select>
+          <div class="invalid-feedback">Please select your experience level.</div>
+        </div>
+
+        {# Primary Technology Stack #}
+        <div class="mb-3">
+          <label for="tech_stack" class="form-label fw-medium">
+            Primary Technology Stack <span class="required-star">*</span>
+          </label>
+          <select class="form-select" id="tech_stack" name="tech_stack" required>
+            <option value="">Choose one</option>
+            {% for value, label in tech_stacks.items() %}
+              <option
+                value="{{ value }}"
+                {% if form_data.get('tech_stack') == value %}selected{% endif %}
+              >{{ label }}</option>
+            {% endfor %}
+          </select>
+          <div class="invalid-feedback">Please select your primary technology stack.</div>
+        </div>
+
+        {# Available Projects #}
+        <div class="mb-3">
+          <label for="project_ids" class="form-label fw-medium">
+            Available Projects <span class="required-star">*</span>
+          </label>
+          <select
+            class="form-select multi-select"
+            id="project_ids"
+            name="project_ids"
+            multiple
+            required
+          >
+            {% for project in projects %}
+              <option
+                value="{{ project.id }}"
+                {% if project.id in selected_project_ids %}selected{% endif %}
+              >{{ project.name }}</option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Hold Ctrl (or Cmd on Mac) to select multiple projects.</div>
+          <div class="invalid-feedback" id="projectsError">At least one project must be selected.</div>
+        </div>
+
+        {# Preferred Project Duration #}
+        <div class="mb-3">
+          <label class="form-label fw-medium">
+            Preferred Project Duration <span class="required-star">*</span>
+          </label>
+          <div>
+            {% for value, label in durations.items() %}
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="preferred_duration"
+                  id="duration_{{ value }}"
+                  value="{{ value }}"
+                  {% if form_data.get('preferred_duration') == value %}checked{% endif %}
+                  required
+                />
+                <label class="form-check-label" for="duration_{{ value }}">{{ label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="invalid-feedback d-block" id="durationError" style="display:none!important"></div>
+        </div>
+
+        {# Additional Skills #}
+        <div class="mb-3">
+          <label for="additional_skills" class="form-label fw-medium">
+            Additional Skills
+            <span class="text-muted fw-normal small">(optional)</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="additional_skills"
+            name="additional_skills"
+            placeholder="e.g. Python, Docker, React"
+            value="{{ form_data.get('additional_skills', '') }}"
+          />
+        </div>
+
+        {# Availability Confirmation #}
+        <div class="mb-4">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="availability_confirmed"
+              name="availability_confirmed"
+              {% if form_data.get('availability_confirmed') %}checked{% endif %}
+              required
+            />
+            <label class="form-check-label" for="availability_confirmed">
+              I confirm my availability for the selected projects
+              <span class="required-star">*</span>
+            </label>
+            <div class="invalid-feedback">You must confirm your availability.</div>
+          </div>
+        </div>
+
+        {# Buttons #}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">Save Profile</button>
+          <button type="button" class="btn btn-outline-secondary px-4" id="clearBtn">Clear Form</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    //Clientside validation
+    document.getElementById('profileForm').addEventListener('submit', function (e) {
+      let valid = true;
+
+      //Check if at least one project is selected
+      const projectSelect = document.getElementById('project_ids');
+      const projectsError = document.getElementById('projectsError');
+      if (projectSelect.selectedOptions.length === 0) {
+        projectSelect.classList.add('is-invalid');
+        projectsError.style.display = 'block';
+        valid = false;
+      } else {
+        projectSelect.classList.remove('is-invalid');
+        projectsError.style.display = 'none';
+      }
+
+      //Check if a duration is selected
+      const durationRadios = document.querySelectorAll('input[name="preferred_duration"]');
+      const durationError = document.getElementById('durationError');
+      const anyDurationChecked = [...durationRadios].some(r => r.checked);
+      if (!anyDurationChecked) {
+        durationError.textContent = 'Preferred project duration is required.';
+        durationError.style.setProperty('display', 'block', 'important');
+        valid = false;
+      } else {
+        durationError.textContent = '';
+        durationError.style.setProperty('display', 'none', 'important');
+      }
+
+      // Bootstrap native validation
+      if (!this.checkValidity()) {
+        valid = false;
+      }
+      this.classList.add('was-validated');
+
+      if (!valid) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+    document.getElementById('lookupBtn').addEventListener('click', function () {
+      const email = document.getElementById('lookupEmail').value.trim();
+      if (email) window.location.href = '/?email=' + encodeURIComponent(email);
+    });
+    document.getElementById('lookupEmail').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('lookupBtn').click();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function () {
+      const form = document.getElementById('profileForm');
+      form.querySelectorAll('input[type="text"], input[type="email"]').forEach(el => el.value = '');
+      form.querySelectorAll('select').forEach(el => {
+        for (const opt of el.options) opt.selected = false;
+      });
+      form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+      form.classList.remove('was-validated');
+    });
+  </script>
+</body>
+</html>

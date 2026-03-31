@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+
+# Flask / SQLite database
+instance/
+*.db
+*.sqlite3
+
+# Database dump (generate fresh with dump.py)
+dump.sql
+
+# Environment variables
+.env
+
+# OS
+.DS_Store
+Thumbs.db
